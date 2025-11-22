@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>C.O.D Search</title>
+<style>
+    :root {
+        --bg-color: #f8f8f8;
+        --text-color: #202124;
+        --input-bg: #fff;
+        --input-text: #202124;
+        --button-bg: #4285F4;
+        --button-text: #fff;
+        --result-bg: #fff;
+        --link-color: #1a0dab;
+        --url-color: #006621;
+        --snippet-color: #545454;
+    }
+
+    [data-theme="dark"] {
+        --bg-color: #202124;
+        --text-color: #e8eaed;
+        --input-bg: #303134;
+        --input-text: #e8eaed;
+        --button-bg: #5f6368;
+        --button-text: #e8eaed;
+        --result-bg: #303134;
+        --link-color: #8ab4f8;
+        --url-color: #81c995;
+        --snippet-color: #c6c6c6;
+    }
+
+    body {
+        margin: 0;
+        padding: 0;
+        font-family: Arial, sans-serif;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        background: var(--bg-color);
+        color: var(--text-color);
+        transition: all 0.3s ease;
+    }
+
+    .container {
+        text-align: center;
+        width: 100%;
+        padding: 20px;
+    }
+
+    /* Typing Logo */
+    .logo {
+        font-size: 48px;
+        font-weight: bold;
+        color: var(--button-bg);
+        margin-bottom: 25px;
+        white-space: nowrap;
+        overflow: hidden;
+        border-right: 0.15em solid var(--button-bg);
+        animation: typing 2s steps(6) forwards, blink 0.75s step-end infinite;
+    }
+
+    @keyframes typing {
+        from { width: 0; }
+        to { width: 6ch; }
+    }
+
+    @keyframes blink {
+        0%, 50%, 100% { border-color: var(--button-bg); }
+        25%, 75% { border-color: transparent; }
+    }
+
+    .search-box {
+        width: 90%;
+        max-width: 500px;
+        padding: 14px 20px;
+        font-size: 18px;
+        border: 1px solid #ccc;
+        border-radius: 30px;
+        outline: none;
+        background: var(--input-bg);
+        color: var(--input-text);
+        border: 1px solid #ccc;
+        transition: all 0.3s ease;
+    }
+
+    .search-button {
+        margin-top: 20px;
+        padding: 12px 30px;
+        font-size: 17px;
+        border: none;
+        background: var(--button-bg);
+        color: var(--button-text);
+        border-radius: 25px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .search-button:hover {
+        transform: scale(1.03);
+    }
+
+    /* Loader */
+    .loader {
+        display: none;
+        margin-top: 40px;
+    }
+
+    .dot {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        margin: 0 5px;
+        background-color: var(--button-bg);
+        border-radius: 50%;
+        animation: bounce 1.2s infinite ease-in-out;
+    }
+
+    .dot:nth-child(1) { animation-delay: 0s; }
+    .dot:nth-child(2) { animation-delay: 0.2s; }
+    .dot:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes bounce {
+        0%, 80%, 100% { transform: scale(0); }
+        40% { transform: scale(1); }
+    }
+
+    /* Results */
+    .result-container {
+        display: none;
+        max-width: 700px;
+        width: 95%;
+        text-align: left;
+        margin-top: 20px;
+        padding: 10px;
+        animation: fadeIn 0.8s ease forwards;
+        background: var(--result-bg);
+        border-radius: 8px;
+    }
+
+    .winner {
+        font-size: 28px;
+        font-weight: bold;
+        color: var(--text-color);
+    }
+
+    .result-description {
+        margin-top: 12px;
+        font-size: 18px;
+        color: var(--snippet-color);
+    }
+
+    .search-result {
+        margin-top: 20px;
+    }
+    .search-title {
+        color: var(--link-color);
+        font-size: 18px;
+        font-weight: bold;
+        text-decoration: none;
+    }
+    .search-link {
+        color: var(--url-color);
+        font-size: 14px;
+    }
+    .search-snippet {
+        font-size: 16px;
+        color: var(--snippet-color);
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Dark mode toggle */
+    .toggle-container {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        display: flex;
+        align-items: center;
+        cursor: pointer;
+    }
+
+    .toggle-label {
+        margin-left: 8px;
+        font-size: 14px;
+        color: var(--text-color);
+    }
+
+    .toggle-switch {
+        position: relative;
+        width: 50px;
+        height: 24px;
+        background: #ccc;
+        border-radius: 12px;
+        transition: background 0.3s ease;
+    }
+
+    .toggle-switch::after {
+        content: '';
+        position: absolute;
+        width: 20px;
+        height: 20px;
+        top: 2px;
+        left: 2px;
+        background: #fff;
+        border-radius: 50%;
+        transition: 0.3s;
+    }
+
+    .toggle-switch.active {
+        background: #4285F4;
+    }
+
+    .toggle-switch.active::after {
+        left: 28px;
+    }
+
+    /* Return Button */
+    .return-button {
+        margin-top: 20px;
+        padding: 8px 18px;
+        background: var(--button-bg);
+        color: var(--button-text);
+        border: none;
+        border-radius: 20px;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .return-button:hover {
+        transform: scale(1.03);
+    }
+
+    /* Mobile */
+    @media (max-width:480px) {
+        .logo { font-size: 38px; }
+        .search-box { font-size: 16px; padding: 12px 18px; }
+        .search-button, .return-button { font-size: 16px; padding: 10px 24px; }
+        .winner { font-size: 26px; }
+        .result-description { font-size: 16px; }
+        .search-title { font-size: 16px; }
+        .search-snippet { font-size: 14px; }
+        .toggle-label { font-size: 12px; }
+    }
+</style>
+</head>
+<body data-theme="light">
+
+<!-- Dark Mode Toggle -->
+<div class="toggle-container">
+    <div class="toggle-switch" id="themeToggle"></div>
+    <span class="toggle-label">Dark Mode</span>
+</div>
+
+<div class="container" id="homePage">
+    <div class="logo">C.O.D</div>
+    <input type="text" id="searchInput" class="search-box" placeholder="Search C.O.D...">
+    <br>
+    <button class="search-button" onclick="runSearch()">Search</button>
+
+    <div class="loader" id="loader">
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+    </div>
+</div>
+
+<!-- Fake Results -->
+<div class="result-container" id="fakePage">
+    <div class="winner">Winner: Unknown</div>
+    <div class="result-description">
+        After reviewing match history and performance, Unknown comes out on top.
+    </div>
+    <div class="search-result">
+        <a href="#" class="search-title">Match Stats 2025 - Unknown vs Fortune Omo</a><br>
+        <span class="search-link">www.codmatches.com › unknown-vs-fortune</span>
+        <p class="search-snippet">See detailed stats and rankings from the latest COD matches. Unknown maintains a leading performance in competitive play.</p>
+    </div>
+    <button class="return-button" onclick="returnHome()">Return</button>
+</div>
+
+<script>
+const themeToggle = document.getElementById("themeToggle");
+themeToggle.addEventListener("click", () => {
+    themeToggle.classList.toggle("active");
+    if(document.body.getAttribute("data-theme") === "light") {
+        document.body.setAttribute("data-theme", "dark");
+    } else {
+        document.body.setAttribute("data-theme", "light");
+    }
+});
+
+function runSearch() {
+    const query = document.getElementById("searchInput").value.toLowerCase().trim();
+    const trigger = "fortune omo vs unknown";
+
+    const loader = document.getElementById("loader");
+    loader.style.display = "block";
+
+    setTimeout(() => {
+        loader.style.display = "none";
+        if(query === trigger){
+            document.getElementById("homePage").style.display = "none";
+            document.getElementById("fakePage").style.display = "block";
+        } else {
+            window.location.href = "https://www.google.com/search?q=" + encodeURIComponent(query);
+        }
+    },1500);
+}
+
+function returnHome() {
+    document.getElementById("fakePage").style.display = "none";
+    document.getElementById("homePage").style.display = "block";
+}
+</script>
+
+</body>
+</html>
